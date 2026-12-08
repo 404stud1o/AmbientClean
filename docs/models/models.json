@@ -1,0 +1,38 @@
+{
+  "crowd": {
+    "file": "UVR-MDX-NET_Crowd_HQ_1.onnx",
+    "n_fft": 5120,
+    "dim_f": 2560,
+    "dim_t": 256,
+    "hop": 1024,
+    "compensate": 1.02,
+    "primary": "No Crowd",
+    "secondary": "Crowd",
+    "bytes": 59074342,
+    "keep": "primary"
+  },
+  "vocals": {
+    "file": "UVR-MDX-NET-Voc_FT.onnx",
+    "n_fft": 7680,
+    "dim_f": 3072,
+    "dim_t": 256,
+    "hop": 1024,
+    "compensate": 1.021,
+    "primary": "Vocals",
+    "secondary": "Instrumental",
+    "bytes": 66762490,
+    "keep": "primary"
+  },
+  "dereverb": {
+    "file": "Reverb_HQ_By_FoxJoy.onnx",
+    "n_fft": 6144,
+    "dim_f": 3072,
+    "dim_t": 512,
+    "hop": 1024,
+    "compensate": 1.035,
+    "primary": "Reverb",
+    "secondary": "No Reverb",
+    "bytes": 66780123,
+    "keep": "secondary"
+  }
+}

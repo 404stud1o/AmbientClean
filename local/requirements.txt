@@ -1,0 +1,8 @@
+# AmbientClean local engine. PyTorch and audio-separator are installed by the setup
+# script for your platform (CUDA on Windows/NVIDIA, Metal on Apple Silicon).
+fastapi>=0.110
+uvicorn>=0.29
+numpy>=2,<2.3
+soundfile>=0.12
+imageio-ffmpeg>=0.5      # audio-separator insists on an `ffmpeg` program; this bundles one
+audioread>=3.0           # imported by audio-separator but not declared as its dependency

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141312">
+  <meta name="description" content="Remove crowd screaming, chatter, footsteps and hum from concert and fan-meet videos, in your browser. Nothing is uploaded.">
+  <title>AmbientClean</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141312'/%3E%3Cpath d='M5 16h3l2-5 3 11 3-14 3 12 2-6 2 2h4' fill='none' stroke='%23f2a93b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 16h3l2-6 3 14 3-18 3 16 2-8 2 4h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="wordmark">AmbientClean</span>
+    </div>
+    <p class="tagline">Takes the crowd out of concert and fan-meet recordings, keeps the voice and the music</p>
+    <p id="device" class="device" title="Where the AI runs"><span class="led"></span><span class="device-text">Detecting</span></p>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="settings" autocomplete="off" novalidate>
+      <!-- Where the AI runs -->
+      <section class="card engine" aria-labelledby="engine-h">
+        <div class="card-head">
+          <h2 id="engine-h">Where the AI runs</h2>
+          <p id="platform-line" class="meta">Detecting your system</p>
+        </div>
+        <div class="engine-pick" role="radiogroup" aria-labelledby="engine-h" id="engine-pick">
+          <button type="button" role="radio" data-value="browser">
+            <svg class="i" aria-hidden="true"><use href="icons.svg#language"/></svg>
+            <span class="opt-text"><span class="opt-title">This browser</span><span class="opt-sub" id="browser-sub">Checking GPU</span></span>
+            <span class="led"></span>
+          </button>
+          <button type="button" role="radio" data-value="local" disabled>
+            <svg class="i" aria-hidden="true"><use href="icons.svg#memory"/></svg>
+            <span class="opt-text"><span class="opt-title">Local engine</span><span class="opt-sub" id="local-sub">Not connected</span></span>
+            <span class="led"></span>
+          </button>
+        </div>
+        <div class="local-row">
+          <button type="button" id="connect" class="btn">Connect to local engine</button>
+          <p id="local-msg" class="local-msg" role="status"></p>
+        </div>
+        <div id="advice" class="advice">
+          <p class="advice-title"></p>
+          <p class="advice-body"></p>
+          <details id="setup" class="setup" hidden>
+            <summary><span>How to set up the local engine</span><svg class="i chev" aria-hidden="true"><use href="icons.svg#expand_more"/></svg></summary>
+            <ol class="setup-steps"></ol>
+          </details>
+        </div>
+      </section>
+
+      <section class="card steps">
+        <div class="step">
+          <h2><span class="n">1</span>Videos or audio</h2>
+          <label id="drop" class="drop" tabindex="0">
+            <input id="files" type="file" multiple accept="video/*,audio/*,.mkv,.mov,.mp4,.m4a,.mp3,.wav,.flac,.aac,.ogg,.webm">
+            <svg class="i drop-icon" aria-hidden="true"><use href="icons.svg#upload_file"/></svg>
+            <span class="drop-main">Drop files or <u>browse</u></span>
+            <span class="drop-sub">MP4, MOV, MKV, WebM, M4A, MP3, WAV. Several files are cleaned one after another with the same settings</span>
+          </label>
+          <ul id="picked" class="picked"></ul>
+        </div>
+
+        <div class="step">
+          <h2 id="voice-h"><span class="n">2</span>Main speaker or singer<span class="req">Required</span></h2>
+          <div class="seg" role="radiogroup" aria-labelledby="voice-h" id="voice"></div>
+          <p class="hint">Sets the rumble cut-off and the presence EQ around that voice's range</p>
+        </div>
+
+        <div class="step">
+          <h2 id="content-h"><span class="n">3</span>What's in the clip<span class="opt">Optional</span></h2>
+          <div class="seg" role="radiogroup" aria-labelledby="content-h" id="content"></div>
+          <p class="hint">Talking is a fan meet, MC or speech. Music is singing or a performance</p>
+          <div id="talk-extra" class="extra" hidden>
+            <label class="switch">
+              <input type="checkbox" id="keep_music" checked>
+              <span class="track"></span>
+              <span>Keep background music</span>
+            </label>
+            <p class="hint">Turn off to keep only the voice and remove all music</p>
+          </div>
+          <div id="music-extra" class="extra" hidden>
+            <p class="label" id="genre-h">Genre</p>
+            <div class="chips" role="radiogroup" aria-labelledby="genre-h" id="genre"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <h2 id="language-h"><span class="n">4</span>Main language<span class="opt">Optional</span></h2>
+          <div class="chips" role="radiogroup" aria-labelledby="language-h" id="language"></div>
+          <p class="hint">Tunes the clarity EQ for that language's key sounds, and goes gentler on Cantonese and Mandarin so tones aren't smeared</p>
+        </div>
+
+        <div class="step">
+          <h2><span class="n">5</span>Noise to remove</h2>
+          <div id="noise" class="noise"></div>
+        </div>
+
+        <details class="step adv">
+          <summary><span class="n">6</span>Fine-tuning<svg class="i chev" aria-hidden="true"><use href="icons.svg#expand_more"/></svg></summary>
+          <div class="adv-body">
+            <div class="row"><label for="strength">Noise reduction strength</label><output id="strength_out" for="strength">70%</output></div>
+            <input type="range" id="strength" min="0" max="100" value="70">
+
+            <div class="row"><label for="atmosphere">Keep some atmosphere</label><output id="atmosphere_out" for="atmosphere">10%</output></div>
+            <input type="range" id="atmosphere" min="0" max="50" value="10">
+            <label class="mini"><input type="checkbox" id="atmo_auto" checked>Use the genre's default</label>
+            <p class="hint">Mixes a little of the removed crowd and hall sound back in, so it still sounds live</p>
+
+            <p class="label" id="quality-h">AI quality</p>
+            <div class="seg small" role="radiogroup" aria-labelledby="quality-h" id="quality"></div>
+            <p class="hint" id="quality-hint"></p>
+
+            <label class="switch">
+              <input type="checkbox" id="normalize" checked>
+              <span class="track"></span>
+              <span>Even out loudness</span>
+            </label>
+          </div>
+        </details>
+
+        <div class="go">
+          <button type="submit" id="go" class="btn primary big" disabled>Clean</button>
+          <p id="form-msg" class="form-msg" role="status"></p>
+        </div>
+      </section>
+    </form>
+
+    <section class="results" aria-labelledby="results-h">
+      <div class="results-head">
+        <h2 id="results-h">Results</h2>
+        <span class="meta">Processed on this device, nothing is uploaded</span>
+      </div>
+      <div id="jobs" class="jobs">
+        <div class="empty">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#graphic_eq"/></svg>
+          <p>Cleaned clips appear here with a before and after comparison</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Separation models from <a href="https://github.com/Anjok07/ultimatevocalremovergui" target="_blank" rel="noopener">Ultimate Vocal Remover</a>,
+    running on <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a> and
+    <a href="https://mediabunny.dev/" target="_blank" rel="noopener">Mediabunny</a>.
+    Icons from <a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Material Symbols</a>
+  </footer>
+
+  <template id="job-tpl">
+    <article class="job">
+      <div class="job-head">
+        <span class="led"></span>
+        <div class="job-name"></div>
+        <button class="icon-btn cancel" type="button" title="Cancel" aria-label="Cancel"><svg class="i" aria-hidden="true"><use href="icons.svg#close"/></svg></button>
+      </div>
+      <div class="job-meta meta"></div>
+      <div class="progress">
+        <div class="bar"><i></i></div>
+        <div class="job-msg" role="status"></div>
+        <ol class="stages"></ol>
+      </div>
+      <div class="player" hidden>
+        <div class="screen"></div>
+        <div class="wave">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" min="0" max="1000" value="0" aria-label="Position">
+        </div>
+        <div class="ab">
+          <button class="btn play" type="button" aria-label="Play"><svg class="i" aria-hidden="true"><use href="icons.svg#play_arrow"/></svg></button>
+          <span class="time">0:00</span>
+          <div class="wave-legend" aria-hidden="true"><span class="key before">Original</span><span class="key after">Cleaned</span></div>
+          <div class="abswitch" role="radiogroup" aria-label="Compare">
+            <button type="button" role="radio" aria-checked="false" data-ab="a"><span class="led"></span>Before</button>
+            <button type="button" role="radio" aria-checked="true" data-ab="b" class="on"><span class="led"></span>After</button>
+          </div>
+        </div>
+        <p class="hint">Flip between before and after while it plays, the switch is instant. Keys <kbd>Space</kbd> play or pause, <kbd>B</kbd> flip</p>
+      </div>
+      <div class="downloads"></div>
+      <div class="job-note"></div>
+    </article>
+  </template>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
