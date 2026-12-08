@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#141312">
   <meta name="description" content="Remove crowd screaming, chatter, footsteps and hum from concert and fan-meet videos, in your browser. Nothing is uploaded.">
   <title>AmbientClean</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141312'/%3E%3Cpath d='M5 16h3l2-5 3 11 3-14 3 12 2-6 2 2h4' fill='none' stroke='%23f2a93b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/logo_v2_1x1_circled.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
@@ -15,15 +15,18 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M3 16h3l2-6 3 14 3-18 3 16 2-8 2 4h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span class="wordmark">AmbientClean</span>
+  <header class="app-bar">
+    <div class="app-bar__inner">
+      <a class="brand" href="https://404stud1o.github.io/">
+        <span class="brand__logo protected-logo" role="img" aria-label="404 Studio logo"></span>
+        <span class="brand__title">AmbientClean</span>
+      </a>
+      <p class="tagline">Takes the crowd out of concert and fan-meet recordings, keeps the voice and the music</p>
+      <div class="app-bar__actions">
+        <span class="privacy-chip"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Runs on your device</span>
+        <p id="device" class="device" title="Where the AI runs"><span class="led"></span><span class="device-text">Detecting</span></p>
+      </div>
     </div>
-    <p class="tagline">Takes the crowd out of concert and fan-meet recordings, keeps the voice and the music</p>
-    <p id="device" class="device" title="Where the AI runs"><span class="led"></span><span class="device-text">Detecting</span></p>
   </header>
 
   <main class="layout">
@@ -67,7 +70,7 @@
             <input id="files" type="file" multiple accept="video/*,audio/*,.mkv,.mov,.mp4,.m4a,.mp3,.wav,.flac,.aac,.ogg,.webm">
             <svg class="i drop-icon" aria-hidden="true"><use href="icons.svg#upload_file"/></svg>
             <span class="drop-main">Drop files or <u>browse</u></span>
-            <span class="drop-sub">MP4, MOV, MKV, WebM, M4A, MP3, WAV. Several files are cleaned one after another with the same settings</span>
+            <span class="drop-sub">MP4, MOV, MKV, WEBM, M4A, MP3, WAV. Several files are cleaned one after another with the same settings</span>
           </label>
           <ul id="picked" class="picked"></ul>
         </div>
@@ -151,11 +154,23 @@
     </section>
   </main>
 
-  <footer class="foot">
-    Separation models from <a href="https://github.com/Anjok07/ultimatevocalremovergui" target="_blank" rel="noopener">Ultimate Vocal Remover</a>,
-    running on <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a> and
-    <a href="https://mediabunny.dev/" target="_blank" rel="noopener">Mediabunny</a>.
-    Icons from <a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Material Symbols</a>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <a class="footer-home" href="https://404stud1o.github.io/">
+        <span class="footer-logo protected-logo" role="img" aria-label="404 Studio logo"></span>
+        <span class="footer-copy">© <span id="footerYear">2026</span>, 404 Studio.</span>
+      </a>
+      <div class="site-footer__right">
+        <a class="btn" href="https://github.com/404stud1o/AmbientClean" target="_blank" rel="noopener"><svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View on GitHub</span></a>
+        <a class="btn" href="https://github.com/404stud1o/AmbientClean/issues" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="icons.svg#bug_report"/></svg><span>Report or suggest an issue</span></a>
+      </div>
+    </div>
+    <p class="credits">
+      Separation models from <a href="https://github.com/Anjok07/ultimatevocalremovergui" target="_blank" rel="noopener">Ultimate Vocal Remover</a>,
+      running on <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a> and
+      <a href="https://mediabunny.dev/" target="_blank" rel="noopener">Mediabunny</a>.
+      Icons from <a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Material Symbols</a>
+    </p>
   </footer>
 
   <template id="job-tpl">

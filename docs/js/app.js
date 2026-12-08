@@ -449,10 +449,10 @@ async function buildDownloads(job) {
     };
     box.append(b);
   };
-  if (job.info.hasVideo && codec) add("video", `Video .${videoContainer(job.info.videoCodec).ext}`, true);
-  if (codec) add("audio", job.info.hasVideo ? "Audio only .m4a" : "Audio .m4a", !job.info.hasVideo);
-  add("wav", "Lossless .wav", !codec);
-  if (!codec) alertNote(job, "This browser can't encode AAC/Opus, so only WAV can be saved. Chrome, Edge or Safari can save the video.");
+  if (job.info.hasVideo && codec) add("video", `Video ${videoContainer(job.info.videoCodec).ext.toUpperCase()}`, true);
+  if (codec) add("audio", job.info.hasVideo ? "Audio only M4A" : "Audio M4A", !job.info.hasVideo);
+  add("wav", "Lossless WAV", !codec);
+  if (!codec) alertNote(job, "This browser can't encode AAC or Opus audio, so only WAV can be saved. Chrome, Edge or Safari can save MP4 video.");
 }
 
 function buildNote(job) {
@@ -506,6 +506,7 @@ function fmtSize(b) {
 }
 
 // For testing and power users: ambientclean.addFiles([...files])
+document.getElementById("footerYear").textContent = new Date().getFullYear();
 window.ambientclean = { addFiles, state, jobs, selectEngine, connectLocal };
 
 buildForm();

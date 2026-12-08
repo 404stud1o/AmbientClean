@@ -108,7 +108,7 @@ export function advice(p) {
         ? "The local engine runs the AI natively on your NVIDIA card with CUDA. It's typically several times faster than the browser and unlocks the <b>Best</b> quality models."
         : `${gpuBrowser} The local engine still works on Windows without an NVIDIA card, but it runs on the CPU there, so it's mainly useful for the <b>Best</b> quality models.`,
       steps: [
-        `<a href="${zip}" download>Download the local engine</a> (small zip) and unzip it anywhere.`,
+        `<a href="${zip}" download>Download the local engine</a> (small ZIP) and unzip it anywhere.`,
         "Install <a href=\"https://www.python.org/downloads/windows/\" target=\"_blank\" rel=\"noopener\">Python 3.12</a> if you don't have it (tick <i>Add python.exe to PATH</i>).",
         "Double-click <code>start-windows.bat</code>. The first run downloads about 3 GB (PyTorch with CUDA) and takes 5 to 15 minutes. If Windows SmartScreen warns you, choose <i>More info → Run anyway</i>.",
         "Leave that window open, come back here and press <b>Connect</b>.",
