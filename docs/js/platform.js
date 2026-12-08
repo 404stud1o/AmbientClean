@@ -92,7 +92,7 @@ export function describe(p) {
  * Returns { recommend: "local" | "browser", localSupported, title, body (HTML), steps (HTML list items) }.
  */
 export function advice(p) {
-  const zip = "downloads/AmbientClean-Local.zip";
+  const zip = "downloads/404stud1o-AmbientClean-LocalEngine.zip";
   const gpuBrowser = p.webgpu
     ? "Your browser can use your GPU, so the in-browser engine works without installing anything."
     : browserTip(p);
@@ -120,7 +120,7 @@ export function advice(p) {
     const appleSteps = [
       `<a href="${zip}" download>Download the local engine</a>. Safari unzips it into <i>Downloads</i> for you.`,
       "Install <a href=\"https://www.python.org/downloads/macos/\" target=\"_blank\" rel=\"noopener\">Python 3.12</a> if you don't have it.",
-      "Open <b>Terminal</b> and paste:<br><code class=\"copy\">cd ~/Downloads/AmbientClean-Local &amp;&amp; bash start-mac.command</code><br>(Running it from Terminal avoids macOS blocking a downloaded script.) The first run downloads about 1.5 GB.",
+      "Open <b>Terminal</b> and paste:<br><code class=\"copy\">cd ~/Downloads/404stud1o-AmbientClean-LocalEngine &amp;&amp; bash start-mac.command</code><br>(Running it from Terminal avoids macOS blocking a downloaded script.) The first run downloads about 1.5 GB.",
       "Leave Terminal open, come back here and press <b>Connect</b>.",
     ];
     if (p.arch === "x86") {

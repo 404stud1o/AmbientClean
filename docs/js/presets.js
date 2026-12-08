@@ -2,42 +2,42 @@
 
 export const NOISE_TYPES = {
   crowd: {
-    label: "Crowd screaming and cheering",
+    label: "Crowd Screaming and Cheering",
     desc: "Fans screaming, cheering, singing along near the camera",
     engine: "AI", default: true,
   },
   applause: {
-    label: "Applause and clapping",
+    label: "Applause and Clapping",
     desc: "Clapping, whistles, lightstick tapping",
     engine: "AI", default: true,
   },
   chatter: {
-    label: "People talking near you",
+    label: "People Talking Near You",
     desc: "Conversations around the camera. Reduced, but voices close to the mic can't always be fully separated from the main speaker.",
     engine: "AI", default: true,
   },
   handling: {
-    label: "Footsteps, bumps and camera handling",
+    label: "Footsteps, Bumps and Camera Handling",
     desc: "Thumps from people walking past, touching or moving the phone",
     engine: "Filter", default: true,
   },
   wind: {
-    label: "Wind and low rumble",
+    label: "Wind and Low Rumble",
     desc: "Wind on the mic, air-con, venue rumble",
     engine: "Filter", default: true,
   },
   hum: {
-    label: "Electrical hum",
+    label: "Electrical Hum",
     desc: "50/60 Hz buzz from speakers or lighting (frequency auto-detected)",
     engine: "Filter", default: false,
   },
   hiss: {
-    label: "Hiss and steady background noise",
+    label: "Hiss and Steady Background Noise",
     desc: "Constant hiss or hall noise. Extra AI pass with the local engine.",
     engine: "Filter", default: false,
   },
   echo: {
-    label: "Hall echo and reverb",
+    label: "Hall Echo and Reverb",
     desc: "Makes speech drier and clearer. Usually leave off for music.",
     engine: "AI", default: false,
   },
@@ -48,11 +48,11 @@ export const NOISE_TYPES = {
 export const VOICES = {
   male:   { label: "Male",          highpassTalk: 70,  eq: [[160, 1.0, 1.0], [3000, 1.2, 2.0]], deess: 0 },
   female: { label: "Female",        highpassTalk: 110, eq: [[280, 1.0, 0.8], [4200, 1.2, 2.5]], deess: 0.35 },
-  mixed:  { label: "Mixed or group", highpassTalk: 75,  eq: [[3500, 1.4, 2.0]], deess: 0.2 },
+  mixed:  { label: "Mixed or Group", highpassTalk: 75,  eq: [[3500, 1.4, 2.0]], deess: 0.2 },
 };
 
 export const CONTENT = {
-  auto: "Not sure",
+  auto: "Not Sure",
   talk: "Talking",
   music: "Music",
 };
@@ -64,19 +64,19 @@ export const CONTENT = {
 //   vocalEq: apply the voice presence EQ;  atmosphere: default % of removed
 //   crowd/hall sound mixed back in;  lufs: loudness target
 export const GENRES = {
-  kpop:      { label: "K-pop",                  highpass: 30, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
-  jpop:      { label: "J-pop / Anime / Idol",   highpass: 30, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
+  kpop:      { label: "K-Pop",                  highpass: 30, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
+  jpop:      { label: "J-Pop / Anime / Idol",   highpass: 30, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
   cantopop:  { label: "Cantopop",               highpass: 35, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
-  mandopop:  { label: "Mandopop / C-pop",       highpass: 35, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
-  pop:       { label: "Western pop",            highpass: 30, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
+  mandopop:  { label: "Mandopop / C-Pop",       highpass: 35, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
+  pop:       { label: "Western Pop",            highpass: 30, nr: 10, vocalEq: true,  atmosphere: 10, lufs: -14 },
   ballad:    { label: "Ballad / Acoustic",      highpass: 45, nr: 12, vocalEq: true,  atmosphere: 15, lufs: -16 },
   rock:      { label: "Rock / Band",            highpass: 35, nr: 5,  vocalEq: false, atmosphere: 15, lufs: -14 },
   metal:     { label: "Metal",                  highpass: 35, nr: 3,  vocalEq: false, atmosphere: 15, lufs: -14 },
-  hiphop:    { label: "Hip-hop / R&B",          highpass: 25, nr: 8,  vocalEq: true,  atmosphere: 10, lufs: -14 },
+  hiphop:    { label: "Hip-Hop / R&B",          highpass: 25, nr: 8,  vocalEq: true,  atmosphere: 10, lufs: -14 },
   edm:       { label: "EDM / Dance",            highpass: 25, nr: 5,  vocalEq: false, atmosphere: 10, lufs: -14 },
   jazz:      { label: "Jazz",                   highpass: 35, nr: 8,  vocalEq: false, atmosphere: 20, lufs: -16 },
   classical: { label: "Classical / Orchestral", highpass: 30, nr: 6,  vocalEq: false, atmosphere: 25, lufs: -18 },
-  other:     { label: "Other / not sure",       highpass: 35, nr: 8,  vocalEq: true,  atmosphere: 10, lufs: -14 },
+  other:     { label: "Other / Not Sure",       highpass: 35, nr: 8,  vocalEq: true,  atmosphere: 10, lufs: -14 },
 };
 
 export const TALK_PRESET = { nr: 14, atmosphere: 0, lufs: -16 };
@@ -87,7 +87,7 @@ export const AUTO_PRESET = { highpass: 40, nr: 8, vocalEq: true, atmosphere: 10,
 // tones, Mandarin 4) carry meaning in pitch contours that aggressive spectral
 // denoising smears, so they get a gentler ceiling (nrScale < 1).
 export const LANGUAGES = {
-  auto:      { label: "Not sure / mixed", clarity: null,             nrScale: 0.9 },
+  auto:      { label: "Not Sure / Mixed", clarity: null,             nrScale: 0.9 },
   cantonese: { label: "粵語 Cantonese",   clarity: [2500, 1.0, 1.5], nrScale: 0.75 }, // unreleased -p/-t/-k finals, tone onsets
   mandarin:  { label: "普通话 Mandarin",  clarity: [4500, 1.0, 1.5], nrScale: 0.8 },  // retroflex vs dental sibilants
   english:   { label: "English",          clarity: [5500, 1.0, 1.5], nrScale: 1.0 },  // fricatives s, f, th

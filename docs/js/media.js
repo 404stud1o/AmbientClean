@@ -6,11 +6,58 @@ import { encodeWav } from "./wav.js";
 
 export const SR = 44100;
 
+// ------------------------------------------------------------- add-ons
+// WASM codecs from Mediabunny's add-on packages, fetched only when a file or a
+// download needs one: Dolby AC-3/E-AC-3 decoding, AAC encoding for browsers
+// without a native encoder (Firefox), and MP3 and FLAC encoding.
+const ADDONS = {
+  ac3:  ["ac3", "registerAc3Decoder"],
+  aac:  ["aac-encoder", "registerAacEncoder"],
+  mp3:  ["mp3-encoder", "registerMp3Encoder"],
+  flac: ["flac-encoder", "registerFlacEncoder"],
+};
+const registered = new Map();
+function registerAddon(key) {
+  if (!registered.has(key)) {
+    const [file, fn] = ADDONS[key];
+    const p = import(`../vendor/mediabunny-ext/${file}.min.mjs`).then(m => m[fn]());
+    p.catch(() => registered.delete(key));               // let a later click retry
+    registered.set(key, p);
+  }
+  return registered.get(key);
+}
+
+/** Can this track be decoded, loading the AC-3 add-on for Dolby audio if needed? */
+async function canDecodeTrack(track) {
+  if (await track.canDecode()) return true;
+  if (!["ac3", "eac3"].includes(await track.getCodec())) return false;
+  try { await registerAddon("ac3"); } catch (e) { console.warn("Couldn't load the AC-3 decoder", e); return false; }
+  return track.canDecode();
+}
+
+const canEncode = (codec, bitrate) =>
+  MB.canEncodeAudio(codec, { numberOfChannels: 2, sampleRate: SR, bitrate }).catch(() => false);
+
+/** Make sure `codec` can be encoded, loading its add-on when the browser has no encoder. */
+async function ensureEncoder(codec, bitrate) {
+  if (await canEncode(codec, bitrate)) return;
+  if (ADDONS[codec]) {
+    await registerAddon(codec);
+    if (await canEncode(codec, bitrate)) return;
+  }
+  throw new Error(`This browser can't encode ${codec.toUpperCase()} audio. Use the WAV download instead.`);
+}
+
+/** Thrown when neither the browser nor the add-ons can read a file's audio. */
+export class UnreadableAudioError extends Error {}
+
 /**
  * Decode a file's main audio track to 44.1 kHz stereo Float32 arrays.
  * Returns { L, R, duration, hasVideo, videoCodec, audioStart, input }.
+ * `fallback(file, onProgress)` is tried last, e.g. the local engine's ffmpeg;
+ * it returns { channels: [L, R], sampleRate, start } or null.
  */
-export async function decodeFile(file, onProgress = () => {}) {
+export async function decodeFile(file, onProgress = () => {}, { fallback } = {}) {
   let input = null, videoTrack = null, audioTrack = null;
   try {
     input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
@@ -26,12 +73,21 @@ export async function decodeFile(file, onProgress = () => {}) {
   };
 
   let raw = null;
-  if (audioTrack && (await audioTrack.canDecode())) {
+  if (audioTrack && (await canDecodeTrack(audioTrack))) {
     try { raw = await decodeTrack(audioTrack, onProgress); } catch (e) { console.warn("Mediabunny decode failed, trying the browser decoder", e); }
   } else if (input && !audioTrack && videoTrack) {
     throw new Error("This video has no sound track.");
   }
-  if (!raw) raw = await decodeWithWebAudio(file, onProgress);    // e.g. formats WebCodecs can't read
+  if (!raw) raw = await decodeWithWebAudio(file, onProgress).catch(() => null);   // formats WebCodecs can't read
+  if (!raw && fallback) {
+    raw = await fallback(file, onProgress);
+    // ffmpeg starts the audio at 0; keep it lined up with the video packets we copy
+    if (raw && audioTrack) raw.start = Math.max(0, await audioTrack.getFirstTimestamp().catch(() => 0));
+  }
+  if (!raw) {
+    const codec = audioTrack ? await audioTrack.getCodec().catch(() => null) : null;
+    throw new UnreadableAudioError(`This browser can't read the ${codec ? codec.toUpperCase() + " " : ""}audio in this file.`);
+  }
   info.audioStart = raw.start;
 
   onProgress("Preparing audio", 0.95);
@@ -63,9 +119,7 @@ async function decodeTrack(track, onProgress) {
 async function decodeWithWebAudio(file, onProgress) {
   onProgress("Reading audio", 0.1);
   const ctx = new OfflineAudioContext(2, 1, SR);
-  let buf;
-  try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); }
-  catch { throw new Error("This browser can't read the audio in this file. Try Chrome or Edge, or convert it to MP4/M4A/WAV."); }
+  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
   const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
   return { channels: [L, R], sampleRate: buf.sampleRate, start: 0 };
 }
@@ -91,16 +145,29 @@ function concat(parts) {
 
 // --------------------------------------------------------------------- export
 
-/** Which audio codec this browser can encode, or null (then only WAV). */
-let audioCodec;
-export async function pickAudioCodec() {
-  if (audioCodec !== undefined) return audioCodec;
-  audioCodec = null;
-  for (const c of ["aac", "opus"]) {
-    try { if (await MB.canEncodeAudio(c, { numberOfChannels: 2, sampleRate: SR, bitrate: 256000 })) { audioCodec = c; break; } } catch { /* next */ }
+/**
+ * Encoding for the audio in MP4/MKV/M4A: AAC from the browser (Windows' own
+ * encoder stops at 192 kbps), else AAC from the add-on, loaded on the first
+ * save. Opus only if WebAssembly is missing. null = only WAV can be saved.
+ */
+let lossy;
+async function lossyEncoding() {
+  if (lossy !== undefined) return lossy;
+  for (const bitrate of [256000, 192000]) {
+    if (await canEncode("aac", bitrate)) return (lossy = { codec: "aac", bitrate });
   }
-  return audioCodec;
+  if (typeof WebAssembly === "object") return (lossy = { codec: "aac", bitrate: 256000 });
+  return (lossy = (await canEncode("opus", 192000)) ? { codec: "opus", bitrate: 192000 } : null);
 }
+export const pickAudioCodec = async () => (await lossyEncoding())?.codec ?? null;
+
+/** The audio-only downloads, besides the video. */
+export const AUDIO_FORMATS = {
+  m4a:  { ext: "m4a",  mime: "audio/mp4",  label: "M4A" },
+  mp3:  { ext: "mp3",  mime: "audio/mpeg", label: "MP3",  codec: "mp3",  bitrate: 320000, format: () => new MB.Mp3OutputFormat() },
+  flac: { ext: "flac", mime: "audio/flac", label: "FLAC", codec: "flac", format: () => new MB.FlacOutputFormat() },
+  wav:  { ext: "wav",  mime: "audio/wav",  label: "WAV" },
+};
 
 /** Container for a video: MP4 when the video codec fits in MP4, else MKV. */
 export function videoContainer(videoCodec) {
@@ -110,28 +177,32 @@ export function videoContainer(videoCodec) {
 
 /**
  * Write a new file: the original video packets + the cleaned audio.
- * kind: "video" | "audio" | "wav". Saves via the File System Access API when
- * the browser has it (streams straight to disk), else as a normal download.
- * Must be called from a click handler (the save dialog needs a user gesture).
+ * kind: "video" or a key of AUDIO_FORMATS. Saves via the File System Access
+ * API when the browser has it (streams straight to disk), else as a normal
+ * download. Must be called from a click handler (the save dialog needs a user
+ * gesture), so the save dialog opens before any add-on is fetched.
  */
 export async function saveResult(kind, job, onProgress = () => {}) {
   const base = job.file.name.replace(/\.[^.]+$/, "") + " (clean)";
   if (kind === "wav") {
     return saveBlob(new Blob([encodeWav(job.L, job.R, SR, "s24")], { type: "audio/wav" }), `${base}.wav`, "audio/wav", ".wav");
   }
-  const codec = await pickAudioCodec();
-  if (!codec) throw new Error("This browser can't encode AAC or Opus audio. Use the WAV download instead.");
-
   const isVideo = kind === "video";
-  const cont = isVideo ? videoContainer(job.info.videoCodec) : { ext: "m4a", mime: "audio/mp4" };
+  const cont = isVideo ? videoContainer(job.info.videoCodec) : AUDIO_FORMATS[kind];
+  const enc = cont.codec ? { codec: cont.codec, bitrate: cont.bitrate } : await lossyEncoding();
+  if (!enc) throw new Error("This browser can't encode AAC or Opus audio. Use the WAV download instead.");
+  const { codec, bitrate } = enc;
   const name = `${base}.${cont.ext}`;
 
   // Ask where to save first (needs the click's user activation), then stream.
   const handle = await pickSaveFile(name, cont.mime, "." + cont.ext);
   if (handle === "cancelled") return false;
+  onProgress(0);
+  await ensureEncoder(codec, bitrate);
   const writable = handle ? await handle.createWritable() : null;
   const target = writable ? new MB.StreamTarget(writable, { chunked: true }) : new MB.BufferTarget();
-  const format = cont.ext === "mkv" ? new MB.MkvOutputFormat()
+  const format = cont.format ? cont.format()
+    : cont.ext === "mkv" ? new MB.MkvOutputFormat()
     : new MB.Mp4OutputFormat({ fastStart: writable ? false : "in-memory" });
 
   const output = new MB.Output({ format, target });
@@ -141,7 +212,7 @@ export async function saveResult(kind, job, onProgress = () => {}) {
     vSrc = new MB.EncodedVideoPacketSource(job.info.videoCodec);
     output.addVideoTrack(vSrc, { rotation: await vTrack.getRotation() });
   }
-  const aSrc = new MB.AudioSampleSource({ codec, bitrate: codec === "aac" ? 256000 : 192000 });
+  const aSrc = new MB.AudioSampleSource(codec === "flac" ? { codec } : { codec, bitrate });
   output.addAudioTrack(aSrc);
 
   try {

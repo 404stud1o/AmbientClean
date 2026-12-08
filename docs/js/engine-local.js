@@ -40,6 +40,39 @@ export async function probeLocal(url = LOCAL_URL, timeoutMs = 2500) {
 }
 
 /**
+ * Decode a file the browser can't read (DTS, WMA, APE, AMR...) with the local
+ * engine's ffmpeg. The engine answers with raw 44.1 kHz stereo float32
+ * (interleaved), which is split into L/R as it streams in, so the file's audio
+ * is never held twice. Returns { channels: [L, R], sampleRate, start }.
+ */
+export async function localDecode(url, file, { onProgress } = {}) {
+  onProgress?.("Reading audio with the local engine", 0.05);
+  const r = await fetch(`${url}/api/decode`, {
+    ...LOOPBACK, method: "POST", body: file, headers: { "Content-Type": "application/octet-stream" },
+  });
+  if (!r.ok) throw new Error(`Local engine: ${(await r.json().catch(() => ({}))).detail || r.status}`);
+  const frames = Number(r.headers.get("X-Frames")) || 0;
+  if (!frames) throw new Error("Local engine: no audio in this file");
+  const L = new Float32Array(frames), R = new Float32Array(frames);
+  const reader = r.body.getReader();
+  let frame = 0, carry = new Uint8Array(0);
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    let bytes = value;
+    if (carry.length) { bytes = new Uint8Array(carry.length + value.length); bytes.set(carry); bytes.set(value, carry.length); }
+    const whole = Math.min(Math.floor(bytes.length / 8), frames - frame);   // 8 bytes = one L+R frame
+    // copy to an aligned buffer: a stream chunk can start at any byte offset
+    const f = new Float32Array(bytes.slice(0, whole * 8).buffer);
+    for (let i = 0; i < whole; i++) { L[frame + i] = f[2 * i]; R[frame + i] = f[2 * i + 1]; }
+    frame += whole;
+    carry = bytes.slice(whole * 8);
+    onProgress?.("Reading audio with the local engine", 0.05 + 0.9 * frame / frames);
+  }
+  return { channels: [L.subarray(0, frame), R.subarray(0, frame)], sampleRate: 44100, start: 0 };
+}
+
+/**
  * Run the AI steps on the local engine.
  * steps: [{ kind, quality }], L/R: Float32Array @ 44.1 kHz.
  */

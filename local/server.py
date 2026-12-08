@@ -9,8 +9,11 @@ import fnmatch
 import io
 import json
 import logging
+import os
 import queue
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -21,12 +24,14 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.background import BackgroundTask
 from fastapi.staticfiles import StaticFiles
 
 import engine as E
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8")) if (HERE / "config.json").exists() else {}
 HOST, PORT = "127.0.0.1", int(CONFIG.get("port", 8765))
@@ -81,6 +86,7 @@ async def cors(request: Request, call_next):
             "Vary": "Origin",
             "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type",
+            "Access-Control-Expose-Headers": "X-Frames",
             "Access-Control-Max-Age": "600",
         })
     return resp
@@ -163,7 +169,56 @@ def health():
         "ok": True, "app": "ambientclean-local", "version": VERSION, "device": DEVICE,
         "models": {k: list(v) for k, v in E.MODELS.items()},
         "busy": any(j.state == "running" for j in JOBS.values()),
+        "decode": True,                     # has /api/decode (ffmpeg), since 1.1.0
     }
+
+
+# Containers and raw streams ffmpeg may open for /api/decode. Playlist-style
+# demuxers (hls, concat, ...) are left out so a crafted file can't make ffmpeg
+# read other files on this computer or fetch URLs.
+DECODE_FORMATS = ",".join([
+    "mov", "matroska", "mpegts", "mpeg", "avi", "asf", "flv", "ogg", "wav", "w64", "aiff", "caf", "flac", "mp3",
+    "aac", "ac3", "eac3", "dts", "dtshd", "truehd", "mlp", "ape", "wv", "tta", "amr", "amrnb", "amrwb", "au",
+    "mpc", "mpc8", "rm", "dsf", "iff", "shn", "tak", "wsaud", "xwma", "vqf", "voc", "aa",
+])
+
+
+@app.post("/api/decode")
+async def decode(request: Request):
+    """Turn any file ffmpeg can read into raw 44.1 kHz stereo float32 (interleaved).
+
+    The page calls this for files the browser can't decode. The upload is
+    streamed to a temp file (ffmpeg needs to seek in MP4/MKV), and the answer
+    carries its frame count in X-Frames so the page can size its buffers.
+    """
+    tmp = E.DATA_DIR / "tmp"
+    tmp.mkdir(exist_ok=True)
+    fd, src = tempfile.mkstemp(dir=tmp, suffix=".in")
+    out = src[:-3] + ".f32"
+    cleanup = BackgroundTask(lambda: [Path(p).unlink(missing_ok=True) for p in (src, out)])
+    try:
+        with os.fdopen(fd, "wb") as f:
+            async for chunk in request.stream():
+                f.write(chunk)
+        cmd = [E.ensure_ffmpeg(), "-nostdin", "-hide_banner", "-loglevel", "error",
+               "-protocol_whitelist", "file", "-format_whitelist", DECODE_FORMATS, "-i", src,
+               "-map", "0:a:0", "-vn", "-sn", "-dn", "-t", str(MAX_SECONDS),
+               "-ac", "2", "-ar", str(E.SR), "-c:a", "pcm_f32le", "-f", "f32le", "-y", out]
+        t0 = time.time()
+        p = await run_in_threadpool(subprocess.run, cmd, capture_output=True, text=True, timeout=3600)
+        size = Path(out).stat().st_size if Path(out).exists() else 0
+        if p.returncode != 0 or not size:
+            err = (p.stderr or "").strip().splitlines()
+            log.warning("decode failed: %s", err[-3:] if err else p.returncode)
+            reason = "it has no sound track" if "matches no streams" in (p.stderr or "") else "ffmpeg couldn't read it"
+            raise HTTPException(415, f"Couldn't read the audio in this file ({reason})")
+        log.info("decode: %.1f MB -> %.1f s of audio in %.1fs", Path(src).stat().st_size / 1e6, size / 8 / E.SR, time.time() - t0)
+        Path(src).unlink(missing_ok=True)
+        return FileResponse(out, media_type="application/octet-stream",
+                            headers={"X-Frames": str(size // 8)}, background=cleanup)
+    except BaseException:
+        cleanup.func()
+        raise
 
 
 @app.post("/api/jobs")

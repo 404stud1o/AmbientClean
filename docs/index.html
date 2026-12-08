@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" href="assets/logo_v2_1x1_circled.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="modulepreload" href="js/app.js">
   <link rel="stylesheet" href="app.css">
 </head>
@@ -23,7 +23,7 @@
       </a>
       <p class="tagline">Takes the crowd out of concert and fan-meet recordings, keeps the voice and the music</p>
       <div class="app-bar__actions">
-        <span class="privacy-chip"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Runs on your device</span>
+        <span class="privacy-chip"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Runs on Your Device</span>
         <p id="device" class="device" title="Where the AI runs"><span class="led"></span><span class="device-text">Detecting</span></p>
       </div>
     </div>
@@ -34,18 +34,18 @@
       <!-- Where the AI runs -->
       <section class="card engine" aria-labelledby="engine-h">
         <div class="card-head">
-          <h2 id="engine-h">Where the AI runs</h2>
+          <h2 id="engine-h">Where the AI Runs</h2>
           <p id="platform-line" class="meta">Detecting your system</p>
         </div>
         <div class="engine-pick" role="radiogroup" aria-labelledby="engine-h" id="engine-pick">
           <button type="button" role="radio" data-value="browser">
             <svg class="i" aria-hidden="true"><use href="icons.svg#language"/></svg>
-            <span class="opt-text"><span class="opt-title">This browser</span><span class="opt-sub" id="browser-sub">Checking GPU</span></span>
+            <span class="opt-text"><span class="opt-title">This Browser</span><span class="opt-sub" id="browser-sub">Checking GPU</span></span>
             <span class="led"></span>
           </button>
           <button type="button" role="radio" data-value="local" disabled>
             <svg class="i" aria-hidden="true"><use href="icons.svg#memory"/></svg>
-            <span class="opt-text"><span class="opt-title">Local engine</span><span class="opt-sub" id="local-sub">Not connected</span></span>
+            <span class="opt-text"><span class="opt-title">Local Engine</span><span class="opt-sub" id="local-sub">Not connected</span></span>
             <span class="led"></span>
           </button>
         </div>
@@ -65,31 +65,31 @@
 
       <section class="card steps">
         <div class="step">
-          <h2><span class="n">1</span>Videos or audio</h2>
+          <h2><span class="n">1</span>Videos or Audio</h2>
           <label id="drop" class="drop" tabindex="0">
-            <input id="files" type="file" multiple accept="video/*,audio/*,.mkv,.mov,.mp4,.m4a,.mp3,.wav,.flac,.aac,.ogg,.webm">
+            <input id="files" type="file" multiple accept="video/*,audio/*,.mkv,.mka,.mov,.mp4,.m4a,.mp3,.wav,.flac,.aac,.ogg,.opus,.webm,.ts,.mts,.m2ts,.ac3,.eac3,.ec3,.dts,.wma,.wmv,.avi,.ape,.wv,.amr,.aif,.aiff,.caf">
             <svg class="i drop-icon" aria-hidden="true"><use href="icons.svg#upload_file"/></svg>
             <span class="drop-main">Drop files or <u>browse</u></span>
-            <span class="drop-sub">MP4, MOV, MKV, WEBM, M4A, MP3, WAV. Several files are cleaned one after another with the same settings</span>
+            <span class="drop-sub">MP4, MOV, MKV, WEBM, M4A, MP3, WAV, FLAC. Several files are cleaned one after another with the same settings</span>
           </label>
           <ul id="picked" class="picked"></ul>
         </div>
 
         <div class="step">
-          <h2 id="voice-h"><span class="n">2</span>Main speaker or singer<span class="req">Required</span></h2>
+          <h2 id="voice-h"><span class="n">2</span>Main Speaker or Singer<span class="req">Required</span></h2>
           <div class="seg" role="radiogroup" aria-labelledby="voice-h" id="voice"></div>
           <p class="hint">Sets the rumble cut-off and the presence EQ around that voice's range</p>
         </div>
 
         <div class="step">
-          <h2 id="content-h"><span class="n">3</span>What's in the clip<span class="opt">Optional</span></h2>
+          <h2 id="content-h"><span class="n">3</span>What's in the Clip<span class="opt">Optional</span></h2>
           <div class="seg" role="radiogroup" aria-labelledby="content-h" id="content"></div>
           <p class="hint">Talking is a fan meet, MC or speech. Music is singing or a performance</p>
           <div id="talk-extra" class="extra" hidden>
             <label class="switch">
               <input type="checkbox" id="keep_music" checked>
               <span class="track"></span>
-              <span>Keep background music</span>
+              <span>Keep Background Music</span>
             </label>
             <p class="hint">Turn off to keep only the voice and remove all music</p>
           </div>
@@ -100,35 +100,35 @@
         </div>
 
         <div class="step">
-          <h2 id="language-h"><span class="n">4</span>Main language<span class="opt">Optional</span></h2>
+          <h2 id="language-h"><span class="n">4</span>Main Language<span class="opt">Optional</span></h2>
           <div class="chips" role="radiogroup" aria-labelledby="language-h" id="language"></div>
           <p class="hint">Tunes the clarity EQ for that language's key sounds, and goes gentler on Cantonese and Mandarin so tones aren't smeared</p>
         </div>
 
         <div class="step">
-          <h2><span class="n">5</span>Noise to remove</h2>
+          <h2><span class="n">5</span>Noise to Remove</h2>
           <div id="noise" class="noise"></div>
         </div>
 
         <details class="step adv">
-          <summary><span class="n">6</span>Fine-tuning<svg class="i chev" aria-hidden="true"><use href="icons.svg#expand_more"/></svg></summary>
+          <summary><span class="n">6</span>Fine-Tuning<svg class="i chev" aria-hidden="true"><use href="icons.svg#expand_more"/></svg></summary>
           <div class="adv-body">
-            <div class="row"><label for="strength">Noise reduction strength</label><output id="strength_out" for="strength">70%</output></div>
+            <div class="row"><label for="strength">Noise Reduction Strength</label><output id="strength_out" for="strength">70%</output></div>
             <input type="range" id="strength" min="0" max="100" value="70">
 
-            <div class="row"><label for="atmosphere">Keep some atmosphere</label><output id="atmosphere_out" for="atmosphere">10%</output></div>
+            <div class="row"><label for="atmosphere">Keep Some Atmosphere</label><output id="atmosphere_out" for="atmosphere">10%</output></div>
             <input type="range" id="atmosphere" min="0" max="50" value="10">
-            <label class="mini"><input type="checkbox" id="atmo_auto" checked>Use the genre's default</label>
+            <label class="mini"><input type="checkbox" id="atmo_auto" checked>Use the Genre's Default</label>
             <p class="hint">Mixes a little of the removed crowd and hall sound back in, so it still sounds live</p>
 
-            <p class="label" id="quality-h">AI quality</p>
+            <p class="label" id="quality-h">AI Quality</p>
             <div class="seg small" role="radiogroup" aria-labelledby="quality-h" id="quality"></div>
             <p class="hint" id="quality-hint"></p>
 
             <label class="switch">
               <input type="checkbox" id="normalize" checked>
               <span class="track"></span>
-              <span>Even out loudness</span>
+              <span>Even Out Loudness</span>
             </label>
           </div>
         </details>

@@ -3,8 +3,8 @@
 
 import { NOISE_TYPES, VOICES, CONTENT, GENRES, LANGUAGES, DEFAULT_OPTIONS, resolvePreset, planAISteps } from "./presets.js";
 import { detectPlatform, describe, advice } from "./platform.js";
-import { LOCAL_URL, probeLocal, loopbackPermission, servedLocally, localSeparate } from "./engine-local.js";
-import { decodeFile, saveResult, pickAudioCodec, videoContainer } from "./media.js";
+import { LOCAL_URL, probeLocal, loopbackPermission, servedLocally, localSeparate, localDecode } from "./engine-local.js";
+import { decodeFile, saveResult, pickAudioCodec, videoContainer, AUDIO_FORMATS, UnreadableAudioError } from "./media.js";
 import { createPlayer, activePlayer, setActivePlayer, fmt } from "./player.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -31,7 +31,7 @@ function buildForm() {
   radioGroup($("#content"), CONTENT, () => state.content, v => { state.content = v; syncContent(); });
   radioGroup($("#genre"), mapLabels(GENRES), () => state.genre, v => { state.genre = v; syncAtmosphere(); });
   radioGroup($("#language"), mapLabels(LANGUAGES), () => state.language, v => { state.language = v; });
-  radioGroup($("#quality"), { fast: "Fast", best: "Best (slower)" }, () => state.quality, v => { state.quality = v; });
+  radioGroup($("#quality"), { fast: "Fast", best: "Best (Slower)" }, () => state.quality, v => { state.quality = v; });
 
   const noise = $("#noise");
   for (const [key, n] of Object.entries(NOISE_TYPES)) {
@@ -247,13 +247,13 @@ function paintEngine() {
   }
   $("#quality-hint").textContent = state.engine === "local"
     ? "Best uses larger Roformer and VR models, cleaner and about 3 to 6 times slower"
-    : "Best quality needs the local engine";
+    : "Best quality requires the local engine";
 
   const dev = $("#device"), text = $(".device-text", dev);
   if (state.engine === "local" && state.local) {
-    text.textContent = `Local engine · ${state.local.device.name}`;
+    text.textContent = `Local Engine · ${state.local.device.name}`;
   } else if (state.platform) {
-    text.textContent = state.platform.webgpu ? "This browser · GPU" : "This browser · CPU only";
+    text.textContent = state.platform.webgpu ? "This Browser · GPU" : "This Browser · CPU Only";
   }
   dev.classList.toggle("is-live", !!(state.local && state.engine === "local") || !!state.platform?.webgpu);
 }
@@ -345,7 +345,9 @@ async function runJob(job) {
   const t0 = performance.now();
   try {
     show(0, "Reading audio", 0);
-    const media = await decodeFile(job.file, (m, f) => show(0, m, f));
+    // Formats the browser can't read (DTS, WMA, APE...) go to the local engine's ffmpeg when it's connected
+    const fallback = state.local?.decode ? (file, p) => localDecode(LOCAL_URL, file, { onProgress: p }) : null;
+    const media = await decodeFile(job.file, (m, f) => show(0, m, f), { fallback });
     if (job.cancelled) throw abort();
     job.info = media;
     job.before = { L: media.L, R: media.R };
@@ -381,7 +383,9 @@ async function runJob(job) {
     if (e?.name === "AbortError" || job.cancelled) finish(job, "cancelled", "Cancelled");
     else {
       console.error(e);
-      const m = e instanceof RangeError ? "This file is too long for the browser's memory. Trim or split it and try again." : String(e?.message || e);
+      const m = e instanceof RangeError ? "This file is too long for the browser's memory. Trim or split it and try again."
+        : e instanceof UnreadableAudioError ? e.message + " " + unreadableHint()
+        : String(e?.message || e);
       finish(job, "error", m);
     }
   } finally {
@@ -427,7 +431,7 @@ function finish(job, st, message) {
 async function buildDownloads(job) {
   const box = $(".downloads", job.el);
   const codec = await pickAudioCodec();
-  const add = (kind, text, primary) => {
+  const add = (kind, text, primary, into = box) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn" + (primary ? " light" : "");
@@ -447,12 +451,25 @@ async function buildDownloads(job) {
         b.classList.remove("busy");
       }
     };
-    box.append(b);
+    into.append(b);
   };
-  if (job.info.hasVideo && codec) add("video", `Video ${videoContainer(job.info.videoCodec).ext.toUpperCase()}`, true);
-  if (codec) add("audio", job.info.hasVideo ? "Audio only M4A" : "Audio M4A", !job.info.hasVideo);
-  add("wav", "Lossless WAV", !codec);
-  if (!codec) alertNote(job, "This browser can't encode AAC or Opus audio, so only WAV can be saved. Chrome, Edge or Safari can save MP4 video.");
+  if (job.info.hasVideo && codec) add("video", `${videoContainer(job.info.videoCodec).ext.toUpperCase()} Video`, true);
+  const group = document.createElement("div");
+  group.className = "dl-group";
+  group.innerHTML = `<span class="dl-group-label">${job.info.hasVideo ? "Audio Only" : "Audio"}</span>`;
+  box.append(group);
+  for (const [kind, f] of Object.entries(AUDIO_FORMATS)) {
+    if (kind === "m4a" && !codec) continue;
+    add(kind, f.label, !job.info.hasVideo && kind === (codec ? "m4a" : "wav"), group);
+  }
+  if (!codec) alertNote(job, "This browser can't encode AAC or Opus audio, so M4A and the video can't be saved here. Chrome, Edge or Safari can save MP4 video.");
+}
+
+/** What to do about a file whose audio this browser can't read. */
+function unreadableHint() {
+  if (state.local && !state.local.decode) return "Download the local engine again: the new version reads it with ffmpeg.";
+  if (state.local) return "The local engine couldn't read it either.";
+  return "Connect the local engine above to read it with ffmpeg, or convert it to MP4, M4A or WAV.";
 }
 
 function buildNote(job) {
@@ -477,10 +494,10 @@ function alertNote(job, text) {
 function summary(job) {
   const o = job.opts, parts = [VOICES[o.voice]?.label || "?"];
   if (o.content === "music") parts.push(GENRES[o.genre].label);
-  else if (o.content === "talk") parts.push(o.keepMusic ? "Talking" : "Talking (voice only)");
+  else if (o.content === "talk") parts.push(o.keepMusic ? "Talking" : "Talking (Voice Only)");
   if (o.language !== "auto") parts.push(LANGUAGES[o.language].label);
-  if (o.quality === "best") parts.push("Best quality");
-  parts.push(job.engine === "local" ? "local engine" : "browser");
+  if (o.quality === "best") parts.push("Best Quality");
+  parts.push(job.engine === "local" ? "Local Engine" : "This Browser");
   return parts.join(" · ");
 }
 

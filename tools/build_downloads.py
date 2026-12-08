@@ -1,8 +1,8 @@
-"""Build docs/downloads/AmbientClean-Local.zip, the local engine download.
+"""Build docs/downloads/404stud1o-AmbientClean-LocalEngine.zip, the local engine download.
 
 Layout inside the zip (one folder, so it unzips cleanly):
 
-    AmbientClean-Local/
+    404stud1o-AmbientClean-LocalEngine/
         start-windows.bat, start-mac.command, setup-*, server.py, engine.py, ...
         web/        the AmbientClean page (without the browser AI models), so the
                     engine also works opened directly at http://127.0.0.1:8765
@@ -24,8 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCAL, DOCS = ROOT / "local", ROOT / "docs"
-OUT = DOCS / "downloads" / "AmbientClean-Local.zip"
-TOP = "AmbientClean-Local"
+OUT = DOCS / "downloads" / "404stud1o-AmbientClean-LocalEngine.zip"
+TOP = "404stud1o-AmbientClean-LocalEngine"
 
 SKIP_DIRS = {"__pycache__", "models", "downloads", "_test"}
 EXECUTABLE = {".sh", ".command"}
