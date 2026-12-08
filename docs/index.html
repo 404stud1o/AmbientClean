@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#141312">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+  <script src="js/theme.js"></script>
   <meta name="description" content="Remove crowd screaming, chatter, footsteps and hum from concert and fan-meet videos, in your browser. Nothing is uploaded.">
   <title>AmbientClean</title>
   <link rel="icon" type="image/png" href="assets/logo_v2_1x1_circled.png">
@@ -21,10 +23,17 @@
         <span class="brand__logo protected-logo" role="img" aria-label="404 Studio logo"></span>
         <span class="brand__title">AmbientClean</span>
       </a>
-      <p class="tagline">Takes the crowd out of concert and fan-meet recordings, keeps the voice and the music</p>
+      <p class="tagline">Takes the crowd out of concert and fans-meet recordings, keeps the voice and the music</p>
       <div class="app-bar__actions">
         <span class="privacy-chip"><svg class="i" aria-hidden="true"><use href="icons.svg#lock"/></svg>Runs on Your Device</span>
         <p id="device" class="device" title="Where the AI runs"><span class="led"></span><span class="device-text">Detecting</span></p>
+        <button type="button" role="switch" class="theme-toggle" id="theme-toggle" aria-checked="false" aria-label="Dark Theme">
+          <span class="theme-toggle__track" aria-hidden="true"></span>
+          <span class="theme-toggle__thumb" aria-hidden="true">
+            <svg class="i sun"><use href="icons.svg#light_mode"/></svg>
+            <svg class="i moon"><use href="icons.svg#dark_mode"/></svg>
+          </span>
+        </button>
       </div>
     </div>
   </header>

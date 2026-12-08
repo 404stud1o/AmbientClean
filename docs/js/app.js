@@ -255,6 +255,7 @@ function paintEngine() {
   } else if (state.platform) {
     text.textContent = state.platform.webgpu ? "This Browser · GPU" : "This Browser · CPU Only";
   }
+  dev.title = `Where the AI runs: ${text.textContent}`;
   dev.classList.toggle("is-live", !!(state.local && state.engine === "local") || !!state.platform?.webgpu);
 }
 
@@ -524,6 +525,19 @@ function fmtSize(b) {
 
 // For testing and power users: ambientclean.addFiles([...files])
 document.getElementById("footerYear").textContent = new Date().getFullYear();
+
+// Theme switch (js/theme.js does the work and fires "themechange")
+const themeBtn = $("#theme-toggle");
+function syncThemeButton() {
+  const dark = window.Theme?.effective() === "dark";
+  themeBtn.setAttribute("aria-checked", String(dark));
+  themeBtn.title = dark ? "Switch to Light Theme" : "Switch to Dark Theme";
+}
+themeBtn.addEventListener("click", () => window.Theme?.toggle());
+window.addEventListener("themechange", syncThemeButton);
+syncThemeButton();
+// animate the switch only after the first paint, so it doesn't slide in on every load
+requestAnimationFrame(() => requestAnimationFrame(() => themeBtn.classList.add("animate")));
 window.ambientclean = { addFiles, state, jobs, selectEngine, connectLocal };
 
 buildForm();

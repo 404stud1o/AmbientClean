@@ -12,7 +12,13 @@ let active = null;
 const audioCtx = () => (ctx ||= new AudioContext({ latencyHint: "playback" }));
 const icon = name => `<svg class="i" aria-hidden="true"><use href="icons.svg#${name}"/></svg>`;
 
-const BEFORE = "#5d5851", AFTER = "#f2a93b", PLAYED_DIM = "rgba(20, 19, 18, .45)", HEAD = "#ede9e3";
+/** Resolve CSS colour tokens (they may be light-dark() values) to concrete colours. */
+function waveColors(el) {
+  const get = v => { el.style.color = `var(${v})`; return getComputedStyle(el).color; };
+  const c = { before: get("--wave-before"), after: get("--wave-after"), dim: get("--wave-dim"), head: get("--text") };
+  el.style.color = "";
+  return c;
+}
 
 export function createPlayer(box, { before, after, videoFile, videoOffset = 0 }) {
   const ac = audioCtx();
@@ -47,7 +53,7 @@ export function createPlayer(box, { before, after, videoFile, videoOffset = 0 })
   // ---- waveform: peaks once, drawn to an offscreen layer per size, playhead per frame
   const BUCKETS = 800;
   const peaksA = peaks(before, BUCKETS), peaksB = peaks(after, BUCKETS);
-  let layer = null;
+  let layer = null, colors = waveColors(canvas);
   const g2d = canvas.getContext("2d");
 
   function renderLayer() {
@@ -60,8 +66,8 @@ export function createPlayer(box, { before, after, videoFile, videoOffset = 0 })
     for (let x = 0; x < w; x += step) {
       const i = Math.min(BUCKETS - 1, Math.floor((x / w) * BUCKETS));
       const a = Math.max(1 * dpr, peaksA[i] * amp), b = Math.max(1 * dpr, peaksB[i] * amp);
-      c.fillStyle = BEFORE; c.fillRect(x, mid - a, bar, a * 2);
-      c.fillStyle = AFTER;  c.fillRect(x, mid - b, bar, b * 2);
+      c.fillStyle = colors.before; c.fillRect(x, mid - a, bar, a * 2);
+      c.fillStyle = colors.after;  c.fillRect(x, mid - b, bar, b * 2);
     }
     draw();
   }
@@ -70,13 +76,15 @@ export function createPlayer(box, { before, after, videoFile, videoOffset = 0 })
     const w = canvas.width, h = canvas.height, x = duration ? Math.round((t / duration) * w) : 0;
     g2d.clearRect(0, 0, w, h);
     g2d.drawImage(layer, 0, 0);
-    g2d.fillStyle = PLAYED_DIM;                       // dim what's still ahead a touch less than what's played
+    g2d.fillStyle = colors.dim;                       // dim what's still ahead a touch less than what's played
     g2d.fillRect(x, 0, w - x, h);
-    g2d.fillStyle = HEAD;
+    g2d.fillStyle = colors.head;
     g2d.fillRect(Math.min(x, w - 2), 0, Math.max(1, Math.round(window.devicePixelRatio || 1)), h);
   }
   const ro = new ResizeObserver(() => renderLayer());
   ro.observe(canvas);
+  const onTheme = () => { colors = waveColors(canvas); renderLayer(); };
+  window.addEventListener("themechange", onTheme);
 
   const now = () => (playing ? Math.min(duration, offset + ac.currentTime - startedAt) : offset);
 
@@ -154,7 +162,7 @@ export function createPlayer(box, { before, after, videoFile, videoOffset = 0 })
     play, pause, flip,
     toggle: () => (playing ? pause() : play()),
     destroy() {
-      pause(); ro.disconnect(); gA.disconnect(); gB.disconnect();
+      pause(); ro.disconnect(); gA.disconnect(); gB.disconnect(); window.removeEventListener("themechange", onTheme);
       if (video) { video.removeAttribute("src"); video.load(); }
       if (videoUrl) URL.revokeObjectURL(videoUrl);
       if (active === api) active = null;

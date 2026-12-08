@@ -2,12 +2,12 @@
 
 export const NOISE_TYPES = {
   crowd: {
-    label: "Crowd Screaming and Cheering",
+    label: "Crowd Screaming & Cheering",
     desc: "Fans screaming, cheering, singing along near the camera",
     engine: "AI", default: true,
   },
   applause: {
-    label: "Applause and Clapping",
+    label: "Applause & Clapping",
     desc: "Clapping, whistles, lightstick tapping",
     engine: "AI", default: true,
   },
@@ -17,12 +17,12 @@ export const NOISE_TYPES = {
     engine: "AI", default: true,
   },
   handling: {
-    label: "Footsteps, Bumps and Camera Handling",
+    label: "Footsteps, Bumps & Camera Handling",
     desc: "Thumps from people walking past, touching or moving the phone",
     engine: "Filter", default: true,
   },
   wind: {
-    label: "Wind and Low Rumble",
+    label: "Wind & Low Rumble",
     desc: "Wind on the mic, air-con, venue rumble",
     engine: "Filter", default: true,
   },
@@ -32,12 +32,12 @@ export const NOISE_TYPES = {
     engine: "Filter", default: false,
   },
   hiss: {
-    label: "Hiss and Steady Background Noise",
+    label: "Hiss & Steady Background Noise",
     desc: "Constant hiss or hall noise. Extra AI pass with the local engine.",
     engine: "Filter", default: false,
   },
   echo: {
-    label: "Hall Echo and Reverb",
+    label: "Hall Echo & Reverb",
     desc: "Makes speech drier and clearer. Usually leave off for music.",
     engine: "AI", default: false,
   },
@@ -48,7 +48,7 @@ export const NOISE_TYPES = {
 export const VOICES = {
   male:   { label: "Male",          highpassTalk: 70,  eq: [[160, 1.0, 1.0], [3000, 1.2, 2.0]], deess: 0 },
   female: { label: "Female",        highpassTalk: 110, eq: [[280, 1.0, 0.8], [4200, 1.2, 2.5]], deess: 0.35 },
-  mixed:  { label: "Mixed or Group", highpassTalk: 75,  eq: [[3500, 1.4, 2.0]], deess: 0.2 },
+  mixed:  { label: "Mixed / Group", highpassTalk: 75,  eq: [[3500, 1.4, 2.0]], deess: 0.2 },
 };
 
 export const CONTENT = {
